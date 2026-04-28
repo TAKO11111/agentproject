@@ -8,6 +8,8 @@ from langchain_core.prompts import PromptTemplate
 from models.factory import chat_model
 from langchain_core.documents import Document
 
+
+
 class RagSummarizeService(object):
     def __init__(self):
         self.vector_store = VectorStoreService()
@@ -23,7 +25,6 @@ class RagSummarizeService(object):
     
     def retriever_docs(self, query: str) -> list[Document]:
         return self.retriever.invoke(query)
-
 
     def rag_summarize(self, query: str) -> str:
         context_docs = self.retriever_docs(query)

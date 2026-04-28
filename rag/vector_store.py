@@ -116,3 +116,21 @@ class VectorStoreService:
                 print(f"[加载知识库] {path} 加载失败: {str(e)}")
                 continue
 
+    def save_user_report(self, user_id: str, report_content: str):
+        """
+        保存用户报告到向量数据库
+        """
+        import time
+        import hashlib
+        
+        # 生成唯一的文档ID，结合用户ID、时间戳和内容哈希
+        timestamp = str(time.time())
+        content_hash = hashlib.md5(report_content.encode()).hexdigest()[:8]
+        unique_id = f"user_report_{user_id}_{timestamp}_{content_hash}"
+        
+        # 添加文档到集合中
+        self.vector_store.add_texts(
+            texts=[report_content],
+            metadatas=[{"user_id": user_id, "type": "user_report", "timestamp": timestamp}],
+            ids=[unique_id]
+        )
