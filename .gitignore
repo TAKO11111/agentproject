@@ -1,0 +1,112 @@
+# Python-specific ignores
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+env.bak
+venv.bak
+.venv
+.env
+
+# IDE-specific files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# Local config files
+.env
+.config
+*.ini
+
+# Logs
+logs/
+*.log
+
+# Processed data and ML-specific files
+data/
+# But we might want to keep some data files in version control, so ignore only specific formats
+# !data/*.txt  # Uncomment this if you want to track txt files in data folder
+
+# Vector databases and embeddings
+chroma_db/
+
+# Models directory might contain large model files
+models/*/
+!models/factory.py
+
+# Cache directories
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+.cov/
+
+# Jupyter notebooks (if any)
+.ipynb_checkpoints
+
+# Local settings
+local_settings.py
+settings_local.py
+
+# Environment markers
+.pyenv
+.python-version
+
+# Sensitive files
+secret/
+secrets.json
+credentials.json
+*.pem
+*.key
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Documentation builds
+_site/
+docs/_build/
+mkdocs/site/
+
+# Testing
+.pytest_cache/
+.coverage*
+htmlcov/
+.cov/
+
+# Various IDEs
+.vscode/settings.json
+.idea/*
+!.idea/vcs.xml
+!.idea/modules.xml
+!.idea/workspace.xml
+!.idea/misc.xml
