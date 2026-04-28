@@ -41,6 +41,3 @@ class RagSummarizeService(object):
             }
         )
     
-if __name__ == "__main__":
-    rag_service = RagSummarizeService()
-    print(rag_service.rag_summarize("治疗感冒"))

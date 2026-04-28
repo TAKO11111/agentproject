@@ -1,1 +1,8 @@
-﻿
+# 高德地图API密钥
+gaode_api_key: 5e08094f64302d380ada51282d2a016d
+
+# Tavily API密钥
+tavily_api_key: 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
+
+# 用户ID（默认值）
+default_user_id: "user_default"
