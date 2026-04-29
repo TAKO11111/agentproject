@@ -42,3 +42,13 @@ class RagSummarizeService(object):
             }
         )
     
+    def get_user_report(self, user_id: str) -> list:
+        """获取指定用户的报告"""
+        return self.vector_store.get_user_report(user_id)
+    
+    def save_user_report(self, user_id: str, report_content: str):
+        """
+        将用户报告保存到向量存储，封装底层 VectorStoreService 的方法。
+        """
+        return self.vector_store.save_user_report(user_id, report_content)
+

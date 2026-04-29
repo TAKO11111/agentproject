@@ -1,4 +1,4 @@
-﻿from langchain_chroma import Chroma
+from langchain_chroma import Chroma
 from utils.config_get import chroma_conf
 from utils.path_tool import get_absolute_path
 from utils.filedata_get import txt_loader,pdf_loader,listdir_with_allowed_type, get_file_md5_hex
@@ -134,3 +134,27 @@ class VectorStoreService:
             metadatas=[{"user_id": user_id, "type": "user_report", "timestamp": timestamp}],
             ids=[unique_id]
         )
+    
+    def get_user_report(self, user_id: str) -> list:
+        """
+        根据用户ID从向量数据库中获取用户报告
+        """
+        # 使用向量数据库的相似性搜索功能，通过metadata过滤用户报告
+        try:
+            # 查询带有特定用户ID的文档（部分 Chroma 实现要求 where 只有一个操作符）
+            results = self.vector_store.get(where={"user_id": user_id})
+            documents = results.get('documents', [])
+            metadatas = results.get('metadatas', [])
+            reports = []
+            # 有些实现返回 documents 与 metadatas 为并行列表，按索引过滤 type
+            for doc, meta in zip(documents, metadatas):
+                try:
+                    if meta and meta.get('type') == 'user_report':
+                        reports.append(doc)
+                except Exception:
+                    # 防御性：如果 meta 不是 dict 或缺失，则跳过
+                    continue
+            return reports
+        except Exception as e:
+            print(f"获取用户报告时发生错误: {str(e)}")
+            return []

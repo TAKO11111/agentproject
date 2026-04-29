@@ -18,7 +18,6 @@ def rag_summarize(query: str) -> str:
 @tool
 def get_weather(location: str) -> str:
     """获取指定地点的天气信息"""
-    pass
     gaode_api_key = agent_conf.get("gaode_api_key")
     if not gaode_api_key:
         return "错误：缺少高德地图API密钥"
@@ -62,7 +61,6 @@ def get_weather(location: str) -> str:
 @tool
 def get_location(address: str) -> str:
     """获取地址对应的经纬度"""
-    pass
     gaode_api_key = agent_conf.get("gaode_api_key")
     if not gaode_api_key:
         return "错误：缺少高德地图API密钥"
@@ -85,7 +83,6 @@ def get_location(address: str) -> str:
 @tool
 def get_hospital(location: str) -> str:
     """根据获取到的经纬度来获取最近的五家医院以及这五家医院的基本信息，如擅长治疗什么疾病"""
-    pass
     gaode_api_key = agent_conf.get("gaode_api_key")
     if not gaode_api_key:
         return "错误：缺少高德地图API密钥"
@@ -136,7 +133,6 @@ def get_hospital(location: str) -> str:
 @tool
 def go_hospital(hospital_name: str) -> str:
     """严格审视用户的问题，如果明确提出要去哪一家医院，给出最节省时间的路线"""
-    pass
     gaode_api_key = agent_conf.get("gaode_api_key")
     if not gaode_api_key:
         return "错误：缺少高德地图API密钥"
@@ -185,19 +181,18 @@ def go_hospital(hospital_name: str) -> str:
     
     return result
 
-@tool
 def get_user_id():
-    """"获取用户id，以纯字符串的形式返回"""
-    pass
-    # 实际应用中，这里可以从session或其他地方获取用户ID
+    """Internal helper: 返回用户 id 字符串（供内部调用）。"""
+    # 实际应用中，这里可以从 session 或其他地方获取用户 ID
     # 现在我们使用配置文件中的默认值
     default_user_id = agent_conf.get("default_user_id", "user_default")
     return default_user_id
 
+
 @tool
 def generate_external_data():
     """根据用户id专门为其生成使用报告，以便后面更好帮助用户治疗身体,使用报告保存在 vecstore中""" 
-    pass
+    # call internal helper to get actual id (avoid calling StructuredTool)
     user_id = get_user_id()
     
     # 构建用户报告
@@ -215,25 +210,23 @@ def generate_external_data():
         return f"生成用户报告时发生错误: {str(e)}"
 
 @tool
-def fetch_external_data():
-    """获取当前用户的使用报告""" 
-    pass
-    user_id = get_user_id()
+def fetch_external_data(user_id: str = None):
+    """获取指定用户id的使用报告，如果不提供用户id，则使用当前用户id""" 
+    target_user_id = user_id or get_user_id()
     try:
         # 从向量数据库中获取用户报告
-        reports = rag_service.get_user_report(user_id)
+        reports = rag_service.get_user_report(target_user_id)
         
         if reports:
             return "\n".join(reports)
         else:
-            return f"未找到用户ID为 {user_id} 的报告"
+            return f"未找到用户ID为 {target_user_id} 的报告"
     except Exception as e:
         return f"获取用户报告时发生错误: {str(e)}"
 
 @tool
 def web_search(query: str) -> str:
     """如果参考资料过少的话，就联网搜索，返回前五条信息作为参考资料"""
-    pass
     tavily_api_key = agent_conf.get("tavily_api_key")
     if not tavily_api_key:
         return "错误：缺少Tavily API密钥"
