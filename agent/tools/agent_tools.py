@@ -181,12 +181,14 @@ def go_hospital(hospital_name: str) -> str:
     
     return result
 
-def get_user_id():
+def get_user_id(user_id:str):
     """Internal helper: 返回用户 id 字符串（供内部调用）。"""
     # 实际应用中，这里可以从 session 或其他地方获取用户 ID
     # 现在我们使用配置文件中的默认值
-    default_user_id = agent_conf.get("default_user_id", "user_default")
-    return default_user_id
+    if not user_id:
+        default_user_id = agent_conf.get("default_user_id", "user_default") 
+        return default_user_id 
+    return user_id
 
 
 @tool

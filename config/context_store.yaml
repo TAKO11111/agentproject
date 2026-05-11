@@ -1,0 +1,33 @@
+﻿# Redis 配置
+redis:
+  host: "127.0.0.1"
+  port: 6379
+  password: ""
+  db: 0
+  # 每个用户在 Redis 中保留的最大对话轮数（一问一答 = 1轮）
+  max_rounds: 20
+  # Redis key 前缀
+  key_prefix: "agent:context:"
+  # 过期时间（秒），0 表示永不过期
+  expire_seconds: 86400
+
+# MySQL 配置
+mysql:
+  host: "127.0.0.1"
+  port: 3306
+  user: "root"
+  password: "123456"
+  database: "agent_context"
+  # 连接池大小
+  pool_size: 5
+  # 总结表名
+  summary_table: "conversation_summaries"
+
+# 总结配置
+summary:
+  # 触发总结的阈值（当 Redis 中轮数超过此值时触发总结）
+  trigger_threshold: 20
+  # 每次总结合并多少轮对话（默认合并超出 max_rounds 的部分）
+  # 总结使用的模型（使用已有的 chat_model）
+  # 总结提示词路径
+  summary_prompt_path: "prompts/summary_prompt.txt"

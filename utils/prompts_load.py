@@ -35,3 +35,15 @@ def load_report_prompt():
     except Exception as e:
         print (f"加载报告提示词失败{str(e)}")
         raise e
+
+def load_summary_prompt():
+    try:
+        summary_prompt_path=get_absolute_path (prompts_conf["summary_prompt_path"])
+    except KeyError as e:
+        print (f"config配置项没有summary_prompt_path{str(e)}")
+        raise e
+    try:
+        return open (summary_prompt_path,"r",encoding="utf-8").read ()
+    except Exception as e:
+        print (f"加载总结提示词失败{str(e)}")
+        raise e
