@@ -1,10 +1,22 @@
 ﻿collection_name: agent
 persist_directory: chroma_db
-k: 3
 data_path: data
 md5_hex_store: md5.txt
 allow_knowledge_file_type: [".pdf", ".txt"]
 
+# 检索参数（MMR 模式：兼顾相关性与多样性）
+k: 5                      # 最终返回的最相似文档数
+fetch_k: 20               # MMR 初始候选文档数（越大多样性越好）
+lambda_mult: 0.7          # MMR 多样性参数（0~1，越小多样性越高）
+
+# 文本分片参数
 chunk_size: 500
-chunk_overlap: 20
-separators: ["\n\n","\n",".","?","!","\t"," "]
+chunk_overlap: 50         # 增大重叠量，避免上下文断裂
+separators: ["\n\n","\n","。","！","？",".","\t"," "]
+
+
+# 医疗校验参数
+medical_check:
+  enabled: true
+  keyword_threshold: 0.02  # 关键词命中率阈值
+  use_llm: false           # 是否启用 LLM 二次验证（较慢但更准确）

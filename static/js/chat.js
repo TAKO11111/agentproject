@@ -391,22 +391,26 @@ async function uploadFile(file) {
     const ext = "." + file.name.split(".").pop().toLowerCase();
     if (![".txt", ".pdf"].includes(ext)) {
         showUploadResult(`不支持的文件格式 "${ext}"，仅支持 .txt 和 .pdf`, false);
+        resetFileInput();
         return;
     }
 
     // 验证文件大小 (最大 20MB)
     if (file.size > 20 * 1024 * 1024) {
         showUploadResult("文件大小超过限制（最大 20MB）", false);
+        resetFileInput();
         return;
     }
 
     // 显示进度
     DOM.uploadZone.classList.add("hidden");
     DOM.uploadResult.classList.add("hidden");
+    DOM.uploadResult.className = "upload-result hidden";
     DOM.uploadProgress.classList.remove("hidden");
     DOM.progressFill.style.width = "0%";
     DOM.progressText.textContent = "正在上传...";
 
+    let progressInterval = null;
     try {
         const formData = new FormData();
         formData.append("file", file);
@@ -414,35 +418,47 @@ async function uploadFile(file) {
 
         // 模拟进度
         let progress = 0;
-        const progressInterval = setInterval(() => {
-            progress = Math.min(progress + Math.random() * 20, 90);
+        progressInterval = setInterval(() => {
+            progress = Math.min(progress + Math.random() * 15, 80);
             DOM.progressFill.style.width = progress + "%";
-        }, 300);
+        }, 400);
 
         const res = await fetch("/api/knowledge/upload", {
             method: "POST",
             body: formData,
         });
 
-        clearInterval(progressInterval);
+        if (progressInterval) clearInterval(progressInterval);
 
         if (!res.ok) {
-            const err = await res.json().catch(() => ({ detail: res.statusText }));
-            throw new Error(err.detail || "上传失败");
+            let errMsg = res.statusText;
+            try {
+                const errData = await res.json();
+                errMsg = errData.detail || errMsg;
+            } catch (_) {}
+            throw new Error(errMsg);
         }
 
         const data = await res.json();
         DOM.progressFill.style.width = "100%";
-        DOM.progressText.textContent = "处理完成!";
+        DOM.progressText.textContent = "✅ 处理完成!";
 
         setTimeout(() => {
             DOM.uploadProgress.classList.add("hidden");
             showUploadResult(data.message || "文件上传成功！", true);
-        }, 500);
+        }, 600);
     } catch (e) {
+        if (progressInterval) clearInterval(progressInterval);
         DOM.uploadProgress.classList.add("hidden");
-        showUploadResult("上传失败: " + e.message, false);
+        showUploadResult("❌ " + e.message, false);
+    } finally {
+        resetFileInput();
     }
+}
+
+function resetFileInput() {
+    // 重置文件输入框，允许重复选择同一文件
+    DOM.fileInput.value = "";
 }
 
 // ──────────────────────────────────────────
@@ -625,9 +641,19 @@ function setupEventListeners() {
         }
     });
 
-    // 文件选择
-    DOM.selectFileBtn.addEventListener("click", () => DOM.fileInput.click());
-    DOM.uploadZone.addEventListener("click", () => DOM.fileInput.click());
+    // 文件选择：只有点击"选择文件"按钮才打开文件对话框
+    DOM.selectFileBtn.addEventListener("click", (e) => {
+        e.stopPropagation();  // 阻止冒泡到 uploadZone
+        DOM.fileInput.click();
+    });
+
+    // 点击上传区域其他位置不做任何事（避免干扰）
+    DOM.uploadZone.addEventListener("click", (e) => {
+        // 如果点击的是上传区域背景（不是按钮），不做操作
+        if (e.target === DOM.uploadZone || e.target.closest(".upload-zone") === DOM.uploadZone) {
+            // 仅用于拖拽提示，点击不触发文件选择
+        }
+    });
 
     DOM.fileInput.addEventListener("change", (e) => {
         if (e.target.files.length > 0) {

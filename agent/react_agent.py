@@ -78,6 +78,10 @@ class react_agent:
             conversation_id: 对话ID，用于多对话管理
             debug: when True, print raw chunks for debugging (default False)
         """
+        # 0. 将当前用户 ID 注入工具模块，供 get_user_id / generate_external_data 等工具使用
+        from agent.tools.agent_tools import set_current_user_id
+        set_current_user_id(user_id)
+
         # 1. 构建 messages 列表：先放入历史对话，最后放入当前用户问题
         messages = self._build_messages_with_history(user_id, query, conversation_id)
 

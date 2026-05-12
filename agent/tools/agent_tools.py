@@ -9,6 +9,21 @@ from typing import Optional
 # 初始化服务
 rag_service = RagSummarizeService()
 
+# 全局当前用户 ID（由 agent.execute 设置，供工具内部使用）
+_current_user_id: Optional[str] = None
+
+def set_current_user_id(user_id: str):
+    """设置当前对话的用户 ID（由 agent.execute 调用）。"""
+    global _current_user_id
+    _current_user_id = user_id
+
+def get_current_user_id() -> str:
+    """获取当前对话的用户 ID。"""
+    global _current_user_id
+    if _current_user_id:
+        return _current_user_id
+    return agent_conf.get("default_user_id", "user_default")
+
 @tool
 def rag_summarize(query: str) -> str:
     """从向量数据库里面检索数据"""
@@ -181,21 +196,18 @@ def go_hospital(hospital_name: str) -> str:
     
     return result
 
-def get_user_id(user_id:str):
-    """Internal helper: 返回用户 id 字符串（供内部调用）。"""
-    # 实际应用中，这里可以从 session 或其他地方获取用户 ID
-    # 现在我们使用配置文件中的默认值
-    if not user_id:
-        default_user_id = agent_conf.get("default_user_id", "user_default") 
-        return default_user_id 
-    return user_id
+@tool
+def get_user_id(user_id: str = None):
+    """获取当前用户ID，用于个性化服务和记录用户健康信息。"""
+    if user_id:
+        return user_id
+    return get_current_user_id()
 
 
 @tool
 def generate_external_data():
     """根据用户id专门为其生成使用报告，以便后面更好帮助用户治疗身体,使用报告保存在 vecstore中""" 
-    # call internal helper to get actual id (avoid calling StructuredTool)
-    user_id = get_user_id()
+    user_id = get_current_user_id()
     
     # 构建用户报告
     report_content = f"用户健康使用报告 - ID: {user_id}\n"
@@ -214,7 +226,7 @@ def generate_external_data():
 @tool
 def fetch_external_data(user_id: str = None):
     """获取指定用户id的使用报告，如果不提供用户id，则使用当前用户id""" 
-    target_user_id = user_id or get_user_id()
+    target_user_id = user_id or get_current_user_id()
     try:
         # 从向量数据库中获取用户报告
         reports = rag_service.get_user_report(target_user_id)

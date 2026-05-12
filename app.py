@@ -298,15 +298,26 @@ async def knowledge_stats():
         raise HTTPException(status_code=503, detail="服务未就绪")
     try:
         files = vector_service.list_uploaded_files()
-        # 获取向量库中的文档数量
-        collection = vector_service.vector_store
-        doc_count = collection._collection.count() if hasattr(collection, '_collection') else 0
+        stats = vector_service.get_collection_stats()
         return {
             "file_count": len(files),
-            "chunk_count": doc_count,
+            "chunk_count": stats.get("total_chunks", 0),
         }
     except Exception as e:
         return {"file_count": 0, "chunk_count": 0, "error": str(e)}
+
+
+@app.post("/api/knowledge/cleanup")
+async def cleanup_knowledge_base(dry_run: bool = Query(True)):
+    """清理知识库中的重复内容（默认仅报告不删除）。"""
+    global vector_service
+    if not vector_service:
+        raise HTTPException(status_code=503, detail="服务未就绪")
+    try:
+        result = vector_service.clean_duplicates(dry_run=dry_run)
+        return result
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"清理失败: {str(e)}")
 
 
 # ===================================================================
