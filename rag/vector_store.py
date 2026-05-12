@@ -158,3 +158,92 @@ class VectorStoreService:
         except Exception as e:
             print(f"获取用户报告时发生错误: {str(e)}")
             return []
+
+    # ──────────────────────────────────────────
+    # 用户上传文件管理
+    # ──────────────────────────────────────────
+
+    def upload_user_file(self, file_path: str, user_id: str = "default") -> dict:
+        """上传用户文件到知识库（单文件）。
+
+        Args:
+            file_path: 文件绝对路径
+            user_id: 上传用户标识
+
+        Returns:
+            dict: {"success": bool, "message": str, "chunks": int}
+        """
+        import hashlib
+        import time
+        import os
+
+        # 1. 获取文件MD5
+        md5_hex = get_file_md5_hex(file_path)
+        if not md5_hex:
+            return {"success": False, "message": "无法计算文件MD5", "chunks": 0}
+
+        # 2. 检查MD5是否已存在
+        md5_file_path = get_absolute_path(chroma_conf["md5_hex_store"])
+        if os.path.exists(md5_file_path):
+            with open(md5_file_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    if line.strip() == md5_hex:
+                        return {"success": False, "message": "文件已存在知识库中", "chunks": 0}
+
+        # 3. 读取文件
+        file_ext = os.path.splitext(file_path)[1].lower()
+        if file_ext == ".txt":
+            documents = txt_loader(file_path)
+        elif file_ext == ".pdf":
+            documents = pdf_loader(file_path)
+        else:
+            return {"success": False, "message": f"不支持的文件类型: {file_ext}", "chunks": 0}
+
+        if not documents:
+            return {"success": False, "message": "文件内容为空或无法读取", "chunks": 0}
+
+        # 4. 分片
+        split_docs = self.spliter.split_documents(documents)
+        valid_docs = []
+        for doc in split_docs:
+            cleaned = doc.page_content.replace('\ufeff', '').strip()
+            if cleaned:
+                valid_docs.append(Document(
+                    page_content=cleaned,
+                    metadata={**doc.metadata, "upload_user": user_id, "upload_time": time.time()}
+                ))
+
+        if not valid_docs:
+            return {"success": False, "message": "分片后无有效文本内容", "chunks": 0}
+
+        # 5. 存入向量库
+        self.vector_store.add_documents(valid_docs)
+
+        # 6. 记录MD5
+        os.makedirs(os.path.dirname(md5_file_path), exist_ok=True)
+        with open(md5_file_path, "a", encoding="utf-8") as f:
+            f.write(md5_hex + "\n")
+
+        return {
+            "success": True,
+            "message": f"文件 {os.path.basename(file_path)} 上传成功",
+            "chunks": len(valid_docs),
+        }
+
+    def list_uploaded_files(self, md5_path: str = None) -> list[dict]:
+        """列出已上传到知识库的文件记录。
+
+        Returns:
+            list[dict]: 文件信息列表
+        """
+        import os
+        md5_path = md5_path or get_absolute_path(chroma_conf["md5_hex_store"])
+        files = []
+        if not os.path.exists(md5_path):
+            return files
+        with open(md5_path, "r", encoding="utf-8") as f:
+            for line in f:
+                md5 = line.strip()
+                if md5:
+                    files.append({"md5": md5, "filename": f"doc_{md5[:8]}"})
+        return files
